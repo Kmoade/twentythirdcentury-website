@@ -55,8 +55,19 @@ async function api(req,env) {
     try{
       let songs=[],isChart=genreKey==="all";
       if(isChart){
-        const response=await fetch("https://rss.applemarketingtools.com/api/v2/za/music/most-played/10/songs.json",{headers:{"Accept":"application/json"}});
-        if(!response.ok)return out({error:"The South African music chart is temporarily unavailable."},502);
+        // Apple currently publishes its RSS feeds on marketingtools.apple.com.
+        // Keep the previous hostname as a fallback for compatibility.
+        let response=null;
+        for(const feedUrl of [
+          "https://rss.marketingtools.apple.com/api/v2/za/music/most-played/10/songs.json",
+          "https://rss.applemarketingtools.com/api/v2/za/music/most-played/10/songs.json"
+        ]){
+          try{
+            const candidate=await fetch(feedUrl,{headers:{"Accept":"application/json"}});
+            if(candidate.ok){response=candidate;break;}
+          }catch{}
+        }
+        if(!response)return out({error:"The South African music chart is temporarily unavailable."},502);
         const feed=await response.json();
         songs=(feed.feed?.results||[]).slice(0,10).map(x=>({title:clean(x.name,180),artist:clean(x.artistName,180),artwork:typeof x.artworkUrl100==="string"&&x.artworkUrl100.startsWith("https://")?x.artworkUrl100:"",url:typeof x.url==="string"&&x.url.startsWith("https://music.apple.com/")?x.url:"https://music.apple.com/za/charts"})).filter(x=>x.title&&x.artist);
       }else{
