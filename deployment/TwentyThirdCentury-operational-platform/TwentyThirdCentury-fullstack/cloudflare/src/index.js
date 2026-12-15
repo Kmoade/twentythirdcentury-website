@@ -44,6 +44,16 @@ const fail = e => { if(String(e?.message||"").includes("UNIQUE"))return out({err
 async function api(req,env) {
   const u=new URL(req.url), p=u.pathname, m=req.method;
   if(p==="/api/health"&&m==="GET"){try{await env.DB.prepare("SELECT 1").first();return out({ok:true,service:"TwentyThirdCentury",database:"connected",time:new Date().toISOString()});}catch{return out({ok:false,database:"unavailable"},503);}}
+  if(p==="/api/music/charts"&&m==="GET"){
+    try{
+      const response=await fetch("https://rss.applemarketingtools.com/api/v2/za/music/most-played/10/songs.json",{headers:{"Accept":"application/json"}});
+      if(!response.ok)return out({error:"The South African music chart is temporarily unavailable."},502);
+      const feed=await response.json(),songs=(feed.feed?.results||[]).slice(0,10).map(x=>({
+        title:clean(x.name,180),artist:clean(x.artistName,180),artwork:typeof x.artworkUrl100==="string"&&x.artworkUrl100.startsWith("https://")?x.artworkUrl100:"",url:typeof x.url==="string"&&x.url.startsWith("https://music.apple.com/")?x.url:"https://music.apple.com/za/charts"
+      })).filter(x=>x.title&&x.artist);
+      return new Response(JSON.stringify({region:"South Africa",source:"Apple Music",songs}),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=1800"}});
+    }catch{return out({error:"Unable to load the South African music chart right now."},502);}
+  }
   if(p==="/api/auth/register"&&m==="POST"){
     if(!limited(req,"reg",8,3600000))return out({error:"Too many registration attempts. Please try again later."},429);
     const b=await req.json().catch(()=>({})), username=clean(b.username,24),email=clean(b.email,254).toLowerCase(),password=typeof b.password==="string"?b.password:"";
