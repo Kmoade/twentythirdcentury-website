@@ -251,12 +251,32 @@ $("#startGame").addEventListener("click", () => {
     if (game.left <= 0) { clearInterval(game.interval); game.running = false; $("#gameMessage").textContent = `You caught ${game.score} spark${game.score === 1 ? "" : "s"}. Nice reset.`; $("#startGame").disabled = false; $("#startGame").textContent = "Play another round"; $("#gameTarget").style.transform = ""; }
   }, 1000);
 });
+
+async function loadMusicChart() {
+  const panel = $("#musicChart");
+  if (!panel) return;
+  panel.innerHTML = '<div class="loading-line">Loading South African chart…</div>';
+  try {
+    const response = await fetch("/api/music/charts");
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error || "The music chart is temporarily unavailable.");
+    const songs = payload.songs || [];
+    if (!songs.length) throw new Error("No chart entries are available right now.");
+    panel.innerHTML = songs.map((song, index) => {
+      const artwork = song.artwork ? '<img src="' + escapeHtml(song.artwork) + '" alt="" loading="lazy">' : '<div class="music-art-placeholder">♫</div>';
+      return '<article class="music-track"><span class="music-rank">' + (index + 1) + '</span>' + artwork + '<div class="music-track-info"><strong>' + escapeHtml(song.title) + '</strong><span>' + escapeHtml(song.artist) + '</span></div><a class="music-listen" href="' + escapeHtml(song.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Listen to ' + escapeHtml(song.title) + ' on Apple Music">Listen ↗</a></article>';
+    }).join("");
+  } catch (error) {
+    panel.innerHTML = '<div class="empty-state">' + escapeHtml(error.message) + ' <a href="https://music.apple.com/za/charts" target="_blank" rel="noopener noreferrer">Open Apple Music South Africa charts ↗</a></div>';
+  }
+}
+
 (async function init() {
   if (state.token) {
     try { const data = await api("/api/me"); state.user = data.user; state.isAdmin = Boolean(data.isAdmin); updateAccount(); }
     catch { signOut(false); }
   }
-  await loadPosts();
+  await Promise.all([loadPosts(), loadMusicChart()]);
   if (state.user) await loadCheckins();
   if (state.isAdmin) await loadAdminReports();
 })();
