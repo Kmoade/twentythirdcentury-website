@@ -45,14 +45,29 @@ async function api(req,env) {
   const u=new URL(req.url), p=u.pathname, m=req.method;
   if(p==="/api/health"&&m==="GET"){try{await env.DB.prepare("SELECT 1").first();return out({ok:true,service:"TwentyThirdCentury",database:"connected",time:new Date().toISOString()});}catch{return out({ok:false,database:"unavailable"},503);}}
   if(p==="/api/music/charts"&&m==="GET"){
+    const genreKey=u.searchParams.get("genre")||"all";
+    const genres={
+      "amapiano":"Amapiano","gqom":"Gqom","maskandi":"Maskandi","lekompo":"Lekompo","kwaito":"Kwaito","afro-house":"Afro House","mzansi-hip-hop":"South African hip hop","mzansi-gospel":"South African gospel","afro-pop":"Afro-pop",
+      "afrobeats":"Afrobeats","afro-fusion":"Afro-fusion","highlife":"Highlife","bongo-flava":"Bongo Flava","amapiano-africa":"African dance music","southern-african-jazz":"African jazz",
+      "pop":"Pop","hip-hop":"Hip hop rap","rnb":"R&B soul","house":"House music","dance":"Dance electronic","rock":"Rock","alternative":"Alternative music","gospel":"Christian gospel","reggae":"Reggae","jazz":"Jazz","classical":"Classical","country":"Country","metal":"Metal","latin":"Latin music","kpop":"K-pop","soundtracks":"Film soundtracks","folk":"Folk singer songwriter","blues":"Blues","world":"World music"
+    };
+    if(genreKey!=="all"&&!Object.prototype.hasOwnProperty.call(genres,genreKey))return out({error:"Please choose a supported music category."},400);
     try{
-      const response=await fetch("https://rss.applemarketingtools.com/api/v2/za/music/most-played/10/songs.json",{headers:{"Accept":"application/json"}});
-      if(!response.ok)return out({error:"The South African music chart is temporarily unavailable."},502);
-      const feed=await response.json(),songs=(feed.feed?.results||[]).slice(0,10).map(x=>({
-        title:clean(x.name,180),artist:clean(x.artistName,180),artwork:typeof x.artworkUrl100==="string"&&x.artworkUrl100.startsWith("https://")?x.artworkUrl100:"",url:typeof x.url==="string"&&x.url.startsWith("https://music.apple.com/")?x.url:"https://music.apple.com/za/charts"
-      })).filter(x=>x.title&&x.artist);
-      return new Response(JSON.stringify({region:"South Africa",source:"Apple Music",songs}),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=1800"}});
-    }catch{return out({error:"Unable to load the South African music chart right now."},502);}
+      let songs=[],isChart=genreKey==="all";
+      if(isChart){
+        const response=await fetch("https://rss.applemarketingtools.com/api/v2/za/music/most-played/10/songs.json",{headers:{"Accept":"application/json"}});
+        if(!response.ok)return out({error:"The South African music chart is temporarily unavailable."},502);
+        const feed=await response.json();
+        songs=(feed.feed?.results||[]).slice(0,10).map(x=>({title:clean(x.name,180),artist:clean(x.artistName,180),artwork:typeof x.artworkUrl100==="string"&&x.artworkUrl100.startsWith("https://")?x.artworkUrl100:"",url:typeof x.url==="string"&&x.url.startsWith("https://music.apple.com/")?x.url:"https://music.apple.com/za/charts"})).filter(x=>x.title&&x.artist);
+      }else{
+        const term=genres[genreKey];
+        const response=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(term)+"&country=za&entity=song&limit=10",{headers:{"Accept":"application/json"}});
+        if(!response.ok)return out({error:"Music discovery is temporarily unavailable."},502);
+        const feed=await response.json();
+        songs=(feed.results||[]).slice(0,10).map(x=>({title:clean(x.trackName,180),artist:clean(x.artistName,180),artwork:typeof x.artworkUrl100==="string"&&x.artworkUrl100.startsWith("https://")?x.artworkUrl100:"",url:typeof x.trackViewUrl==="string"&&x.trackViewUrl.startsWith("https://music.apple.com/")?x.trackViewUrl:"https://music.apple.com/za/search?term="+encodeURIComponent(term)})).filter(x=>x.title&&x.artist);
+      }
+      return new Response(JSON.stringify({region:"South Africa",source:"Apple Music",genreLabel:genreKey==="all"?"All genres":genres[genreKey],isChart,songs}),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=1800"}});
+    }catch{return out({error:"Unable to load music for this category right now."},502);}
   }
   if(p==="/api/auth/register"&&m==="POST"){
     if(!limited(req,"reg",8,3600000))return out({error:"Too many registration attempts. Please try again later."},429);
