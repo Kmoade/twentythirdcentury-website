@@ -43,3 +43,8 @@ html[data-theme="dark"] .support-strip{border-color:#5a594b;background:#2b302b;c
 .mood-chips a{padding:9px 12px;border:1px solid var(--line);border-radius:22px;background:var(--surface-soft);color:var(--ink);font-size:10px;font-weight:700;text-decoration:none}
 .mood-chips a:hover{border-color:#91aa82}
 @media(max-width:760px){.music-chart-grid{grid-template-columns:1fr}.music-chart-head,.music-moods{align-items:flex-start;flex-direction:column}.mood-chips{justify-content:flex-start}}
+
+.music-genre-picker{display:flex;align-items:center;gap:14px;margin:18px 0 14px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.music-genre-picker label{color:var(--ink);font-size:12px;font-weight:800}
+.music-genre-picker select{min-width:230px;max-width:100%;padding:11px 36px 11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--ink);font:inherit;font-size:12px}
+@media(max-width:620px){.music-genre-picker{align-items:stretch;flex-direction:column;gap:8px}.music-genre-picker select{width:100%;min-width:0}}
