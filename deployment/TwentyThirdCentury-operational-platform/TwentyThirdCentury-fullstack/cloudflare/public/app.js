@@ -252,24 +252,30 @@ $("#startGame").addEventListener("click", () => {
   }, 1000);
 });
 
-async function loadMusicChart() {
+async function loadMusicChart(genre = "all") {
   const panel = $("#musicChart");
   if (!panel) return;
-  panel.innerHTML = '<div class="loading-line">Loading South African chart…</div>';
+  panel.innerHTML = '<div class="loading-line">Loading ' + (genre === "all" ? "South African chart" : "music in your selected category") + '…</div>';
   try {
-    const response = await fetch("/api/music/charts");
+    const response = await fetch("/api/music/charts" + (genre !== "all" ? "?genre=" + encodeURIComponent(genre) : ""));
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "The music chart is temporarily unavailable.");
+    if (!response.ok) throw new Error(payload.error || "The music feed is temporarily unavailable.");
     const songs = payload.songs || [];
-    if (!songs.length) throw new Error("No chart entries are available right now.");
+    if (!songs.length) throw new Error("No tracks were found for this category right now.");
     panel.innerHTML = songs.map((song, index) => {
       const artwork = song.artwork ? '<img src="' + escapeHtml(song.artwork) + '" alt="" loading="lazy">' : '<div class="music-art-placeholder">♫</div>';
-      return '<article class="music-track"><span class="music-rank">' + (index + 1) + '</span>' + artwork + '<div class="music-track-info"><strong>' + escapeHtml(song.title) + '</strong><span>' + escapeHtml(song.artist) + '</span></div><a class="music-listen" href="' + escapeHtml(song.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Listen to ' + escapeHtml(song.title) + ' on Apple Music">Listen ↗</a></article>';
+      return '<article class="music-track"><span class="music-rank">' + (index + 1) + '</span>' + artwork + '<div class="music-track-info"><strong>' + escapeHtml(song.title) + '</strong><span>' + escapeHtml(song.artist) + '</span></div><a class="music-listen" href="' + escapeHtml(song.url) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(song.title) + ' on Apple Music">Listen ↗</a></article>';
     }).join("");
+    $("#musicAttribution").textContent = payload.isChart
+      ? "Apple Music South Africa Top Songs chart. Rankings reflect Apple Music listening, not every streaming service."
+      : "Explore results from the Apple music catalogue for " + payload.genreLabel + " in South Africa. These are discovery matches, not a ranked popularity chart.";
+    const heading = document.querySelector(".music-chart-head h3");
+    if (heading) heading.textContent = payload.isChart ? "What's trending in Mzansi." : "Explore " + payload.genreLabel + ".";
   } catch (error) {
-    panel.innerHTML = '<div class="empty-state">' + escapeHtml(error.message) + ' <a href="https://music.apple.com/za/charts" target="_blank" rel="noopener noreferrer">Open Apple Music South Africa charts ↗</a></div>';
+    panel.innerHTML = '<div class="empty-state">' + escapeHtml(error.message) + ' <a href="https://music.apple.com/za/charts" target="_blank" rel="noopener noreferrer">Open Apple Music South Africa ↗</a></div>';
   }
 }
+$("#musicGenre").addEventListener("change", event => loadMusicChart(event.target.value));
 
 (async function init() {
   if (state.token) {
