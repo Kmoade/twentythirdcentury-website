@@ -22,3 +22,24 @@ html[data-theme="dark"] .support-strip{border-color:#5a594b;background:#2b302b;c
 .admin-section{padding-top:34px}.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;margin:18px 0;border:1px solid var(--line,#dfe6e1);border-radius:16px;background:var(--surface,#fff)}.admin-toolbar span,.admin-report time,.admin-report-meta,.admin-resolved-note{color:var(--muted,#718078);font-size:.85rem}.admin-reports{display:grid;gap:14px}.admin-report{padding:20px;border:1px solid var(--line,#dfe6e1);border-radius:18px;background:var(--surface,#fff)}.admin-report-head,.admin-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.report-status{display:inline-block;padding:5px 10px;border-radius:30px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.report-status.is-open{background:#fff0d9;color:#87551b}.report-status.is-resolved{background:#e5eee8;color:#42664f}.report-reason{margin-left:9px;font-size:.85rem;font-weight:700;text-transform:capitalize}.admin-post-body{margin:16px 0 10px;padding:16px;border-radius:12px;background:var(--panel,#f4f7f5);white-space:pre-wrap;overflow-wrap:anywhere}.admin-report-meta{line-height:1.6}.admin-details{margin:12px 0;font-size:.9rem}.admin-actions{justify-content:flex-end;margin-top:16px}.admin-actions button:disabled{opacity:.55;cursor:wait}.admin-resolved-note{margin:14px 0 0}@media(max-width:640px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-report{padding:15px}}
 /* Keep reported post text readable in both appearance modes. */
 .admin-post-body{background:var(--surface-soft);color:var(--ink);border:1px solid var(--line)}
+
+/* South Africa-first Music & Moods chart */
+.music-chart-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:22px 0 14px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.music-chart-head h3,.music-moods h3{margin:6px 0;font-size:20px;color:var(--ink)}
+.music-chart-head p,.music-moods p{margin:0;color:var(--muted);font-size:11px}
+.music-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.music-track{display:flex;align-items:center;gap:11px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.music-rank{width:20px;flex:0 0 20px;color:var(--muted);font-size:12px;font-weight:800;text-align:center}
+.music-track>img,.music-art-placeholder{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:9px}
+.music-art-placeholder{display:grid;place-items:center;background:var(--surface-soft);color:var(--muted);font-size:23px}
+.music-track-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.music-track-info strong{overflow:hidden;color:var(--ink);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.music-track-info span{overflow:hidden;color:var(--muted);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.music-listen{flex:0 0 auto;color:var(--ink);font-size:10px;font-weight:800;text-decoration:none}
+.music-listen:hover{text-decoration:underline}
+.music-attribution{margin:12px 2px 26px;color:var(--muted);font-size:10px;line-height:1.5}
+.music-moods{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:21px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.mood-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.mood-chips a{padding:9px 12px;border:1px solid var(--line);border-radius:22px;background:var(--surface-soft);color:var(--ink);font-size:10px;font-weight:700;text-decoration:none}
+.mood-chips a:hover{border-color:#91aa82}
+@media(max-width:760px){.music-chart-grid{grid-template-columns:1fr}.music-chart-head,.music-moods{align-items:flex-start;flex-direction:column}.mood-chips{justify-content:flex-start}}
